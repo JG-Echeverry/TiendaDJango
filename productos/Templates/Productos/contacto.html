@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacto - Tienda Online</title>
+    <link rel="stylesheet" href="{% static 'productos/css/tienda.css' %}?v=2">
+</head>
+<body>
+    <div class="cabecera">
+        <img src="{% static 'productos/images/logo.jpg' %}" alt="Logo de la tienda" class="logo">
+        <h1>Contacto con la Tienda</h1>
+    </div>
+
+    <div class="contenedor-contacto">
+        {% if enviado and datos_enviados %}
+            <div class="pildora-exito">
+                Gracias <strong>{{ datos_enviados.nombre }}</strong>. Recibimos tu mensaje
+                <em>"{{ datos_enviados.mensaje }}"</em>
+                {% if datos_enviados.productoInteres %}
+                    sobre <strong>{{ datos_enviados.productoInteres }}</strong>
+                {% endif %}.
+            </div>
+        {% endif %}
+
+        <form method="post" class="form-estilo-clase">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div class="barra-botones">
+                <a href="{% url 'lista_productos' %}" class="btn-volver-flecha">← Volver a productos</a>
+                <button type="submit" class="btn-enviar-clase">Enviar mensaje</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

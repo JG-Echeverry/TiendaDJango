@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Productos - Tienda Online</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Fuente moderna -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'productos/css/tienda.css' %}">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            color: #1e293b;
+        }
+        /* Navbar idéntica al Dashboard */
+        .navbar-custom {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        /* Encabezado suave */
+        .catalog-header {
+            background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+            border: 1px solid #dbeafe;
+            border-radius: 20px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+        }
+        .store-logo-img {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+        }
+        /* Tarjetas de Producto */
+        .product-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+        .product-img-wrapper {
+            position: relative;
+            height: 210px;
+            background-color: #f1f5f9;
+            overflow: hidden;
+        }
+        .product-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .product-img-wrapper img {
+            transform: scale(1.04);
+        }
+        .offer-badge-floating {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.2);
+        }
+        /* Badges y colores suaves */
+        .soft-blue   { background-color: #eff6ff; color: #2563eb; }
+        .soft-green  { background-color: #ecfdf5; color: #059669; }
+        .soft-purple { background-color: #f5f3ff; color: #7c3aed; }
+        .soft-gray   { background-color: #f1f5f9; color: #475569; }
+
+        .btn-rounded {
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .filter-pill {
+            border-radius: 50px;
+            padding: 6px 18px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra de Navegación (igual al Dashboard) -->
+    <nav class="navbar navbar-expand-lg navbar-custom py-3 mb-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-dark fw-bold" href="{% url 'dashboard' %}">
+                <span class="brand-logo"><i class="bi bi-shop"></i></span>
+                Tienda Online Django
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary btn-rounded">
+                    <i class="bi bi-grid-1x2 me-1"></i> Dashboard
+                </a>
+                <a href="/admin/" class="btn btn-sm btn-outline-secondary btn-rounded">
+                    <i class="bi bi-gear me-1"></i> Admin
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <!-- Encabezado del Catálogo -->
+        <div class="catalog-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{% static 'productos/images/logo.jpg' %}" alt="Logo de la tienda" class="store-logo-img">
+                <div>
+                    <h1 class="h3 fw-bold text-dark mb-1">Catálogo de Productos</h1>
+                    <p class="text-secondary small mb-0">Explora todos los artículos disponibles y filtra por categoría.</p>
+                </div>
+            </div>
+            <a href="{% url 'dashboard' %}" class="btn btn-white bg-white border btn-rounded px-3 py-2 shadow-sm text-dark">
+                <i class="bi bi-arrow-left me-1"></i> Volver al Dashboard
+            </a>
+        </div>
+
+        <!-- Filtros por categoría -->
+        <div class="mb-4 d-flex flex-wrap align-items-center gap-2">
+            <span class="text-muted small fw-medium me-1"><i class="bi bi-funnel me-1"></i> Categorías:</span>
+            <a href="{% url 'lista_productos' %}" class="btn filter-pill {% if not categoria_seleccionada %}btn-primary shadow-sm{% else %}btn-white bg-white border text-secondary{% endif %}">
+                Todas
+            </a>
+            {% for cat in categorias %}
+                <a href="?categoria={{ cat.id }}" class="btn filter-pill {% if categoria_seleccionada == cat.id|stringformat:'s' %}btn-primary shadow-sm{% else %}btn-white bg-white border text-secondary{% endif %}">
+                    {{ cat.nombre }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- Grilla de Productos -->
+        <div class="row g-4">
+            {% for producto in productos %}
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <div class="card product-card h-100">
+                        <div class="product-img-wrapper">
+                            {% if producto.imagen %}
+                                <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                            {% else %}
+                                <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted">
+                                    <i class="bi bi-image fs-1 opacity-50 mb-1"></i>
+                                    <span class="small">Sin imagen</span>
+                                </div>
+                            {% endif %}
+
+                            {% if producto.en_oferta %}
+                                <span class="badge bg-success offer-badge-floating">
+                                    <i class="bi bi-tag-fill me-1"></i> ¡En oferta!
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-body d-flex flex-column p-4">
+                            <span class="badge soft-purple align-self-start rounded-pill px-3 py-1 mb-2 fw-medium" style="font-size: 0.72rem;">
+                                {{ producto.categoria.nombre|default:"Sin categoría" }}
+                            </span>
+
+                            <h5 class="fw-bold text-dark mb-2">{{ producto.nombre }}</h5>
+
+                            {% if producto.descripcion %}
+                                <p class="text-muted small mb-3 flex-grow-1">{{ producto.descripcion }}</p>
+                            {% else %}
+                                <p class="text-muted small mb-3 flex-grow-1 fst-italic">Sin descripción disponible.</p>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                                <span class="fs-5 fw-bold text-dark">${{ producto.precio }}</span>
+                                {% if producto.en_oferta %}
+                                    <span class="badge soft-green rounded-pill px-3 py-2 fw-medium">
+                                        Oferta activa
+                                    </span>
+                                {% else %}
+                                    <span class="badge soft-gray rounded-pill px-3 py-2 fw-medium">
+                                        Precio normal
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                        <div class="mb-3">
+                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle soft-blue" style="width: 64px; height: 64px;">
+                                <i class="bi bi-box-seam fs-3"></i>
+                            </span>
+                        </div>
+                        <h5 class="fw-bold text-dark">No hay productos para mostrar</h5>
+                        <p class="text-muted small mb-3">Agrega categorías y productos desde el panel de administración o prueba con otra categoría.</p>
+                        <div>
+                            <a href="/admin/" class="btn btn-primary btn-rounded px-4">
+                                <i class="bi bi-plus-circle me-1"></i> Ir al Admin
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Footer (igual al Dashboard) -->
+    <footer class="text-center py-4 mt-4 text-muted border-top bg-white">
+        <div class="container">
+            <p class="mb-0 small">© 2026 Curso Django · Laboratorio N° 6 | Sistema de Gestión de Tienda</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

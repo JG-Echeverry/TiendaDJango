@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Cliente - Tienda Online</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', sans-serif; }
+        .card-form { border-radius: 16px; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .btn-purple { background-color: #820ad1; color: white; }
+        .btn-purple:hover { background-color: #6a08aa; color: white; }
+    </style>
+</head>
+<body>
+
+
+
+    <div class="container my-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+
+                <!-- Mensaje de éxito al validar y guardar -->
+                {% if enviado %}
+                    <div class="alert alert-success alert-dismissible fade show p-4 mb-4" role="alert">
+                        <h4 class="alert-heading"><i class="bi bi-check-circle-fill me-2"></i>¡Registro Exitoso!</h4>
+                        <p class="mb-2">El cliente ha sido validado correctamente por Django:</p>
+                        <hr>
+                        <ul class="mb-0">
+                            <li><strong>Nombre:</strong> {{ cliente_registrado.nombre_completo }}</li>
+                            <li><strong>Correo:</strong> {{ cliente_registrado.correo }}</li>
+                            <li><strong>Teléfono:</strong> {{ cliente_registrado.telefono }}</li>
+                            <li><strong>Edad:</strong> {{ cliente_registrado.edad }} años</li>
+                            <li><strong>Ciudad:</strong> {{ cliente_registrado.ciudad }}</li>
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <div class="card card-form p-4 bg-white">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex p-3 rounded-circle bg-light text-primary mb-2">
+                            <i class="bi bi-shield-check fs-2" style="color: #820ad1;"></i>
+                        </div>
+                        <h2 class="fw-bold">Registro de Cliente</h2>
+                        <p class="text-muted">Todos los campos cuentan con validaciones personalizadas de Django.</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in field.errors %}
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-purple py-2 fw-bold">
+                                <i class="bi bi-save me-1"></i> Validar y Registrar Cliente
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
