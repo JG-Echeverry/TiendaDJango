@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-7uyvyscpx#5g&_&nh$bpeb81j(++h@hb*r@&)-ekfzi$09$!e+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = ['tiendadjango-qa94.onrender.com', '127.0.0.1', 'localhost']
 
 
 # Application definition
